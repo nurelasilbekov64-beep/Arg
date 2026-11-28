@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #090b1a;
+  --bg-surface: #121735;
+  --bg-well: #192047;
+  --border-subtle: rgba(139, 159, 245, 0.28);
+  --border-strong: rgba(0, 229, 255, 0.5);
+  --text-primary: #f6f8ff;
+  --text-secondary: #d4def7;
+  --text-muted: #9eb0db;
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff3df0;
+  --neon-violet: #a855f7;
+  --neon-green: #22ff99;
+  --neon-gold: #ffd154;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 10% 8%, rgba(0, 229, 255, 0.22) 0%, transparent 36%),
+    radial-gradient(circle at 90% 10%, rgba(255, 46, 99, 0.2) 0%, transparent 38%),
+    radial-gradient(circle at 82% 85%, rgba(0, 230, 118, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 20% 88%, rgba(168, 85, 247, 0.2) 0%, transparent 42%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+}
+
+.font-code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.neon-card {
+  background: linear-gradient(155deg, rgba(24, 31, 66, 0.94) 0%, rgba(14, 18, 42, 0.97) 100%);
+  border: 1px solid rgba(139, 159, 245, 0.3);
+  box-shadow:
+    0 12px 34px rgba(4, 6, 18, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.neon-card-highlight {
+  background: linear-gradient(155deg, rgba(30, 25, 72, 0.96) 0%, rgba(16, 19, 46, 0.98) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.6);
+  box-shadow:
+    0 0 32px rgba(0, 229, 255, 0.2),
+    0 0 48px rgba(255, 46, 150, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.neon-btn-primary {
+  background: linear-gradient(135deg, #0099cc 0%, #7c3aed 50%, #e11d48 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 0 18px rgba(124, 58, 237, 0.45),
+    0 0 10px rgba(0, 229, 255, 0.3);
+}
+
+.neon-btn-primary:hover {
+  filter: brightness(1.13);
+  box-shadow:
+    0 0 24px rgba(225, 29, 72, 0.55),
+    0 0 16px rgba(0, 229, 255, 0.5);
+}
+
+.neon-progress-fill {
+  background: linear-gradient(90deg, #ff2e63 0%, #ffb800 32%, #00e676 66%, #00e5ff 100%);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.65);
+}
+
+.neon-text-gradient {
+  background: linear-gradient(90deg, #67e8f9 0%, #f472b6 50%, #fde047 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+.no-copy {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.no-copy input,
+.no-copy textarea {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

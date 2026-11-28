@@ -1,0 +1,160 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isOrganizer() {
+      return isVerifiedUser() && request.auth.token.email == 'nurelasilbekov64@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() >= 3 && code.size() <= 16 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidAvatar(avatarId) {
+      return avatarId is string && avatarId in ['bolt', 'star', 'shield', 'rocket', 'prism', 'compass'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'lastRoomCode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'lastRoomCode', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && isValidRoomCode(data.lastRoomCode)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoomPlayer(data, roomCode, playerId) {
+      return data.keys().hasAll([
+          'uid', 'roomCode', 'fullName', 'avatarId',
+          'solvedCount', 'solvedIds', 'questCompleted', 'bonusSolved',
+          'score', 'elapsedSeconds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'roomCode', 'fullName', 'avatarId',
+          'solvedCount', 'solvedIds', 'questCompleted', 'bonusSolved',
+          'score', 'elapsedSeconds', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == playerId
+        && data.uid == request.auth.uid
+        && isValidRoomCode(data.roomCode)
+        && data.roomCode == roomCode
+        && data.fullName is string
+        && data.fullName.size() >= 3
+        && data.fullName.size() <= 64
+        && isValidAvatar(data.avatarId)
+        && data.solvedCount is int
+        && data.solvedCount >= 0
+        && data.solvedCount <= 19
+        && data.solvedIds is list
+        && data.solvedIds.size() <= 19
+        && data.solvedIds.size() == data.solvedCount
+        && (data.solvedIds.size() == 0 || (data.solvedIds[0] is int && data.solvedIds[0] >= 1 && data.solvedIds[0] <= 19))
+        && data.questCompleted is bool
+        && data.bonusSolved is bool
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 2600
+        && data.elapsedSeconds is int
+        && data.elapsedSeconds >= 0
+        && data.elapsedSeconds <= 1800
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'lastRoomCode', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Classroom rooms support anonymous Kahoot-style student sessions (no PII stored here)
+    match /rooms/{roomCode}/players/{playerId} {
+      allow get: if isValidRoomCode(roomCode) && isValidId(playerId) && isSignedIn();
+      allow list: if isOrganizer() || (isSignedIn() && resource.data.roomCode == roomCode);
+
+      allow create: if isValidRoomCode(roomCode)
+        && isValidId(playerId)
+        && isSignedIn()
+        && playerId == request.auth.uid
+        && isValidRoomPlayer(incoming(), roomCode, playerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidRoomCode(roomCode)
+        && isValidId(playerId)
+        && isSignedIn()
+        && playerId == request.auth.uid
+        && isValidRoomPlayer(incoming(), roomCode, playerId)
+        && incoming().uid == existing().uid
+        && incoming().roomCode == existing().roomCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().solvedCount >= existing().solvedCount
+        && incoming().score >= existing().score
+        && (!('elapsedSeconds' in existing()) || incoming().elapsedSeconds >= existing().elapsedSeconds)
+        && (!existing().questCompleted || incoming().questCompleted)
+        && (!existing().bonusSolved || incoming().bonusSolved)
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'avatarId', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'avatarId', 'elapsedSeconds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['solvedCount', 'solvedIds', 'questCompleted', 'bonusSolved', 'score', 'elapsedSeconds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'avatarId', 'solvedCount', 'solvedIds', 'questCompleted', 'bonusSolved', 'score', 'elapsedSeconds', 'updatedAt'])
+        );
+
+      allow delete: if isValidRoomCode(roomCode) && isValidId(playerId) && isOrganizer();
+    }
+  }
+}

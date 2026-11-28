@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated student account profile storing email and last joined classroom code.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lastRoomCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "lastRoomCode", "createdAt", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Classroom session participant entry with student first and last name, avatar crest, and quest progress (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["bolt", "star", "shield", "rocket", "prism", "compass"]
+        },
+        "solvedCount": {
+          "type": "integer"
+        },
+        "solvedIds": {
+          "type": "array"
+        },
+        "questCompleted": {
+          "type": "boolean"
+        },
+        "bonusSolved": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "elapsedSeconds": {
+          "type": "integer",
+          "description": "Elapsed seconds spent on the quest (0..1800) used for tie-breaking when scores are equal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "roomCode",
+        "fullName",
+        "avatarId",
+        "solvedCount",
+        "solvedIds",
+        "questCompleted",
+        "bonusSolved",
+        "score",
+        "elapsedSeconds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-only private user profile document containing PII (email) and last room code."
+    },
+    "/rooms/{roomCode}/players/{playerId}": {
+      "schema": {
+        "$ref": "#/entities/RoomPlayer"
+      },
+      "description": "Classroom participant progress and leaderboard record, keyed by authenticated UID. Readable by room participants and manageable by the verified organizer."
+    }
+  }
+}

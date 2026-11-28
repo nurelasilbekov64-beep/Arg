@@ -1,0 +1,6 @@
+{
+  "name": "Archive Dossier 19 — ARG Logic Quest",
+  "description": "An interactive 19-puzzle ARG investigation quest with letter recovery, final phrase reconstruction, and bonus inquiry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
